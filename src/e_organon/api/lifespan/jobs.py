@@ -38,7 +38,12 @@ def tools(services: State) -> dict[str, ToolFlow[Any, Any]]:
 
 def slots() -> Mapping[str, int]:
     """How many jobs of each section run at once: a row per section that has jobs."""
-    return {"doc": st.ORGANON_SLOTS_DOC, "image": st.ORGANON_SLOTS_IMAGE, "audio": st.ORGANON_SLOTS_AUDIO}
+    return {
+        "doc": st.ORGANON_SLOTS_DOC,
+        "image": st.ORGANON_SLOTS_IMAGE,
+        "audio": st.ORGANON_SLOTS_AUDIO,
+        "video": st.ORGANON_SLOTS_VIDEO,
+    }
 
 
 @asynccontextmanager

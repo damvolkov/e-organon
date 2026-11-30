@@ -1,0 +1,148 @@
+{
+ "wireMagic": "pb3",
+ "events": [
+  {
+   "tStartMs": 0,
+   "dDurationMs": 311838,
+   "id": 1,
+   "wpWinPosId": 1,
+   "wsWinStyleId": 1
+  },
+  {
+   "tStartMs": 7240,
+   "dDurationMs": 6560,
+   "wWinId": 1,
+   "segs": [
+    {
+     "utf8": "Tengo"
+    },
+    {
+     "utf8": " algo",
+     "tOffsetMs": 360
+    },
+    {
+     "utf8": " que",
+     "tOffsetMs": 880
+    },
+    {
+     "utf8": " confesar",
+     "tOffsetMs": 1280
+    }
+   ]
+  },
+  {
+   "tStartMs": 10710,
+   "dDurationMs": 3090,
+   "wWinId": 1,
+   "aAppend": 1,
+   "segs": [
+    {
+     "utf8": "\n"
+    }
+   ]
+  },
+  {
+   "tStartMs": 10720,
+   "dDurationMs": 5200,
+   "wWinId": 1,
+   "segs": [
+    {
+     "utf8": "que"
+    },
+    {
+     "utf8": " puede",
+     "tOffsetMs": 640
+    },
+    {
+     "utf8": " sonar",
+     "tOffsetMs": 920
+    },
+    {
+     "utf8": " extraño.",
+     "tOffsetMs": 1120
+    }
+   ]
+  },
+  {
+   "tStartMs": 13790,
+   "dDurationMs": 2130,
+   "wWinId": 1,
+   "aAppend": 1,
+   "segs": [
+    {
+     "utf8": "\n"
+    }
+   ]
+  },
+  {
+   "tStartMs": 13800,
+   "dDurationMs": 3760,
+   "wWinId": 1,
+   "segs": [
+    {
+     "utf8": "No"
+    },
+    {
+     "utf8": " es",
+     "tOffsetMs": 120
+    },
+    {
+     "utf8": " mi",
+     "tOffsetMs": 200
+    },
+    {
+     "utf8": " intención",
+     "tOffsetMs": 280
+    },
+    {
+     "utf8": " hacer",
+     "tOffsetMs": 640
+    },
+    {
+     "utf8": " daño.",
+     "tOffsetMs": 840
+    }
+   ]
+  },
+  {
+   "tStartMs": 15910,
+   "dDurationMs": 1650,
+   "wWinId": 1,
+   "aAppend": 1,
+   "segs": [
+    {
+     "utf8": "\n"
+    }
+   ]
+  },
+  {
+   "tStartMs": 15920,
+   "dDurationMs": 2760,
+   "wWinId": 1,
+   "segs": [
+    {
+     "utf8": "No"
+    },
+    {
+     "utf8": " quiero",
+     "tOffsetMs": 160
+    },
+    {
+     "utf8": " escandalizar",
+     "tOffsetMs": 400
+    }
+   ]
+  },
+  {
+   "tStartMs": 17550,
+   "dDurationMs": 1130,
+   "wWinId": 1,
+   "aAppend": 1,
+   "segs": [
+    {
+     "utf8": "\n"
+    }
+   ]
+  }
+ ]
+}

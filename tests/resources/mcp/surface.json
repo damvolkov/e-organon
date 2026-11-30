@@ -544,5 +544,23 @@
     "required": [
       "path"
     ]
+  },
+  {
+    "name": "video_digest",
+    "title": "Digest a video",
+    "description": "One YouTube video by `url` into a Markdown of its whole transcript and a summary of it: the uploader's captions in the audio's language first, the site's automatic ones second — no audio downloaded, none heard; a video with neither is refused. `language` (two-letter) names the captions' language where the site does not, or says it wrong. The summary (`summary`, `points`) is written by the deployment's LLM in the transcript's language and comes back with the answer; `source` says who wrote the transcript; the Markdown lands in the outbox as `path`, the transcript in one-minute paragraphs linked to their moment. Up to 4 h. Long videos: ask with organon_submit and read with organon_job.",
+    "access": "user",
+    "annotations": {
+      "destructive_hint": false,
+      "open_world_hint": false,
+      "read_only_hint": false
+    },
+    "arguments": [
+      "language",
+      "url"
+    ],
+    "required": [
+      "url"
+    ]
   }
 ]

@@ -44,6 +44,14 @@ class NoAudioError(OrganonError):
     """The container carries no sound: there is nothing to transcribe."""
 
 
+class VideoTooLongError(OrganonError):
+    """The video is longer than the video limit: its length is read from the site, refused before a caption is fetched."""
+
+
+class NoCaptionsError(OrganonError, LookupError):
+    """The video has no captions in its own language, neither the uploader's nor the site's automatic ones."""
+
+
 class UnknownJobError(OrganonError, LookupError):
     """No job under that id: never submitted, or long settled and gone."""
 

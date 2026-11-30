@@ -1,0 +1,50 @@
+{
+ "wireMagic": "pb3",
+ "events": [
+  {
+   "tStartMs": 0,
+   "dDurationMs": 7000,
+   "segs": [
+    {
+     "utf8": "Transcriptor: Evelyn Aguirre\nRevisor: Toby Wakely"
+    }
+   ]
+  },
+  {
+   "tStartMs": 7116,
+   "dDurationMs": 2280,
+   "segs": [
+    {
+     "utf8": "Tengo algo que confesar-"
+    }
+   ]
+  },
+  {
+   "tStartMs": 10636,
+   "dDurationMs": 1880,
+   "segs": [
+    {
+     "utf8": "que puede sonar extraño."
+    }
+   ]
+  },
+  {
+   "tStartMs": 13756,
+   "dDurationMs": 1520,
+   "segs": [
+    {
+     "utf8": "No es mi intención hacer daño."
+    }
+   ]
+  },
+  {
+   "tStartMs": 15876,
+   "dDurationMs": 3720,
+   "segs": [
+    {
+     "utf8": "No quiero escandalizar,\npero no puedo aguantar."
+    }
+   ]
+  }
+ ]
+}

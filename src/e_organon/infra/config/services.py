@@ -40,6 +40,10 @@ class ServiceSettings(BaseSettings):
     ### the engine answers a single pass of this much; longer lives are someone else's problem (cut it, then ask).
     ORGANON_MAX_AUDIO: timedelta = timedelta(minutes=90)
 
+    ### MAX_VIDEO — the longest video `video/digest` reads, from the site's own word before a caption is fetched: four
+    ### hours of speech are ~60 000 tokens, inside the 131 072 the served model holds with its answer (2026-11-25).
+    ORGANON_MAX_VIDEO: timedelta = timedelta(hours=4)
+
     ##### AUDIO #####
 
     ### WINDOW — a recording longer than this is heard in windows of it, one request each. The sidecar holds 65 536
@@ -64,6 +68,11 @@ class ServiceSettings(BaseSettings):
     ### while it lasted (a label the engine gave two voices).
     ORGANON_STAGE_ALONE: PositiveInt = 2
 
+    ##### VIDEO #####
+
+    ### PARAGRAPH — the transcript of `video/digest` is cut into paragraphs this long, each led by its instant.
+    ORGANON_VIDEO_PARAGRAPH: timedelta = timedelta(minutes=1)
+
     ##### IMAGES #####
 
     ### MAX_PIXELS — the most pixels an image tool decodes (width x height, read from the header first): decoding
@@ -77,6 +86,8 @@ class ServiceSettings(BaseSettings):
     ORGANON_SLOTS_IMAGE: PositiveInt = 2
     ### one at a time: the speech sidecar is one model on one GPU, and an hour of audio is not a small thing to feed it.
     ORGANON_SLOTS_AUDIO: PositiveInt = 1
+    ### the video tools wait on the site and on the shared LLM, whose own gates hold the rest.
+    ORGANON_SLOTS_VIDEO: PositiveInt = 2
 
     ##### TEKTON #####
 
