@@ -3,6 +3,26 @@
 Recorded here: what was hard to reverse, surprising without context, and the result of a real trade-off. Date, evidence,
 rejected alternatives. Everything else lives in the code and the changelog.
 
+## 2026-11-25 — `video/digest`: the video's own captions through yt-dlp, no audio heard
+
+**Context.** Damien asked for a YouTube address → a full transcript and a summary by the local vLLM, a Rust-backed
+library first, and no GPU: vLLM already shares the 4090 with e-jev and clef (23.6 of 24.5 GB in use).
+
+**Decision.** yt-dlp in process reads the video and its caption tracks; the uploader's track in the audio's language
+first, the site's recognition (`-orig`) second, refused without either. The summary is one structured call to the LLM
+with the transcript whole; the answer's language is named in the prompt.
+
+**Evidence.** `.ergon/reports/plans/youtube.md`: 8 talks (3 en, 5 es) with uploader captions as the reference, 3
+interleaved rounds — yt-dlp and youtube-transcript-api return the very same text (both tracks, 96 reads, 0 failures);
+the automatic track scores 1.8 to 12.7 % WER against the uploader's, part of it the reference's own noise (credits,
+digits, accents). Live: 4 to 5 s a talk; a 3 h 21 min podcast (3 080 cues, ~38 k words) in one call, 11.7 s. With the
+prompt in English and no language named, a Spanish transcript was summarised in English.
+
+**Rejected.** *Rust crates* — rusty_ytdl (last release 08-2024), yt-transcript-rs (06-2025, 7 stars), the `yt-dlp`
+crate (a wrapper of the same binary); *youtube-transcript-api* (the same text, one dependency more, no audio for a
+later fallback); *MOSS on the downloaded audio* (needs vLLM stopped; the leaderboard's 5.17 % mean WER is not shown to
+beat the captions on this kind of speech); *map-reduce summaries* (4 h fit the 131 072 tokens served).
+
 ## 2026-11-18 — `audio/transcribe`: windows, and speakers named from the video's grid
 
 **Context.** One pass of `allianz-importante.mp4` (61:24) returned segments to 37:13, three runs out of three, and the

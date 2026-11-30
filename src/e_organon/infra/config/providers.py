@@ -143,7 +143,8 @@ class ProviderSettings(BaseSettings):
     ### sent to every service the process reaches: never one service's credential, which travels per call.
     HTTP_HEADERS: dict[str, str] = Field(default_factory=dict)
 
-    ### OPENAI
+    ### OPENAI — off, no LLM is opened and no tool that needs one (`video/digest`) exists.
+    LLM_ENABLED: bool = False
     LLM_URL: HttpUrl = HttpUrl("http://127.0.0.1:45100/v1")
     ### the local stack's development key (`stack/llm/vllm`: `--api-key local-dev`), no secret: the default URL refuses it.
     LLM_KEY: SecretStr | None = SecretStr("local-dev")
@@ -226,6 +227,13 @@ class ProviderSettings(BaseSettings):
     ### FFMPEG — the media adapter: ffprobe reads a header within the timeout; a decode that goes quiet past the stall is stuck.
     FFMPEG_TIMEOUT: timedelta = timedelta(seconds=30)
     FFMPEG_STALL: timedelta = timedelta(minutes=2)
+
+    ### YTDLP — the video driver: the extractors it may use (the generic one would read any address, the host's own
+    ### included), and the JavaScript runtime YouTube's extraction runs on (`deno`, `node`…); unset, yt-dlp warns and
+    ### still lists the captions (measured 2026-11-25), a mode it declares deprecated.
+    YTDLP_EXTRACTORS: tuple[str, ...] = ("youtube",)
+    YTDLP_JS_RUNTIME: str | None = None
+    YTDLP_TIMEOUT: timedelta = timedelta(seconds=60)
 
     ### RAPIDOCR — the `doc/ocr` tool: off, no tool and no models; on, its models are fetched into `<ORGANON_DATA>/doc/models`.
     OCR_ENABLED: bool = False

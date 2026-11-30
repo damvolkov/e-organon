@@ -27,6 +27,7 @@ from e_organon.ports.coder import Profile
 from e_organon.ports.media import MediaInfo
 from e_organon.ports.ocr import OcrWord
 from e_organon.ports.transcribe import Segment
+from e_organon.ports.video import TrackKind
 from e_organon.providers.drivers.store.sqlite import SqliteDriver
 from support import pki as pki_module
 from support.ink import ink_png
@@ -35,6 +36,7 @@ from support.ocr import FakeOcr
 from support.pdf import labelled
 from support.photo import photo
 from support.transcribe import FakeTranscribe, transcript
+from support.video import CUES, SUMMARY, FakeLLM, FakeVideo, track, video
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator, Mapping
@@ -126,6 +128,22 @@ def moss_on(monkeypatch: pytest.MonkeyPatch) -> FakeTranscribe:
     monkeypatch.setattr(providers_module, "moss_driver", lambda http: engine)
     monkeypatch.setattr(providers_module, "ffmpeg", lambda: media)
     return engine
+
+
+@pytest.fixture
+def llm_on(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
+    """The app with LLM_ENABLED: `video/digest` is a route and a tool, its LLM the returned fake and its site a fake of a
+    five-minute talk with the uploader's Spanish track. Request it before `client`."""
+    on = st.model_copy(update={"LLM_ENABLED": True})
+    llm = FakeLLM(SUMMARY)
+    manual = track(TrackKind.MANUAL, "es")
+    site = FakeVideo(video(manual), {manual.url: CUES})
+    monkeypatch.setattr(main_module, "st", on)
+    monkeypatch.setattr(providers_module, "st", on)
+    monkeypatch.setattr(mcp_lifespan_module, "st", on)
+    monkeypatch.setattr(providers_module, "openai_driver", lambda http: llm)
+    monkeypatch.setattr(providers_module, "ytdlp", lambda: site)
+    return llm
 
 
 @pytest.fixture(scope="session")

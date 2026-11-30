@@ -97,6 +97,10 @@ class MediaError(AdapterError):
     """A container ffprobe cannot tell or ffmpeg cannot decode: the refusal the tool itself voiced."""
 
 
+class VideoError(DriverError):
+    """A video site that would not answer: an address its extractors refuse, a video gone, a track that would not load."""
+
+
 ##### ENGINES #####
 class EngineError(CoreError):
     """An engine refused a request before touching any resource."""

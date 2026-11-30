@@ -20,6 +20,7 @@ from e_organon.ports.http import HTTPPort
 from e_organon.ports.provider import Provider
 from e_organon.ports.store import StorePort
 from e_organon.providers.drivers.documents.docling import DoclingDriver
+from e_organon.providers.drivers.llm.openai import OpenaiDriver
 from e_organon.providers.drivers.speech.moss import MossDriver
 
 if TYPE_CHECKING:
@@ -115,6 +116,14 @@ def test_providers_moss_reads_the_moss_settings(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(providers_lifespan, "st", st.model_copy(update={"MOSS_URL": url}))
     driver = providers_lifespan.moss_driver(cast("HTTPPort", object()))
     assert isinstance(driver, MossDriver)
+
+
+def test_providers_openai_reads_the_llm_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """LLM_MODEL set: the chat driver is built on the LLM settings, over the shared HTTP client."""
+    monkeypatch.setattr(providers_lifespan, "st", st.model_copy(update={"LLM_MODEL": "served.test"}))
+    driver = providers_lifespan.openai_driver(cast("HTTPPort", object()))
+    assert isinstance(driver, OpenaiDriver)
+    assert driver.model == "served.test"
 
 
 def test_providers_the_stage_reader_is_always_open(client: TestClient) -> None:

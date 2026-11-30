@@ -24,6 +24,7 @@ from e_organon.ports.cutout import CutoutPort
 from e_organon.ports.database import DatabaseListenPort, DatabasePort
 from e_organon.ports.documents import DocumentPort
 from e_organon.ports.http import HTTPPort
+from e_organon.ports.llm import LLMPort
 from e_organon.ports.markdown import MarkdownPort
 from e_organon.ports.media import MediaPort
 from e_organon.ports.ocr import OcrPort
@@ -35,6 +36,7 @@ from e_organon.ports.sign import SignPort
 from e_organon.ports.stage import StagePort
 from e_organon.ports.store import StorePort
 from e_organon.ports.transcribe import TranscribePort
+from e_organon.ports.video import VideoPort
 from e_organon.providers.adapters.compose.typst import TypstAdapter
 from e_organon.providers.adapters.cutout.opencv import OpencvAdapter
 from e_organon.providers.adapters.markdown.anytomd import AnytomdAdapter
@@ -51,14 +53,16 @@ from e_organon.providers.drivers.database.asyncpg import AsyncpgDriver
 from e_organon.providers.drivers.database.psqlpy import PsqlpyDriver
 from e_organon.providers.drivers.documents.docling import DoclingDriver
 from e_organon.providers.drivers.http.wreq import WreqDriver
+from e_organon.providers.drivers.llm.openai import OpenaiDriver
 from e_organon.providers.drivers.speech.moss import MossDriver
 from e_organon.providers.drivers.store.sqlite import SqliteDriver
+from e_organon.providers.drivers.video.ytdlp import YtdlpDriver
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 ### the roles a deployment may leave empty: each stays out of `named` (and the health survey) until its setting is set.
-OPTIONAL: frozenset[str] = frozenset({"docling", "moss", "ocr", "sign"})
+OPTIONAL: frozenset[str] = frozenset({"docling", "llm", "moss", "ocr", "sign"})
 
 
 ##### SECTION #####
@@ -87,6 +91,8 @@ class ProvidersState:
     media: MediaPort
     ### who speaks in a meeting's video: pure pixels, nothing to fetch, always open; it names speakers only with an OCR.
     stage: StagePort
+    ### a video site: the library is in process, the site is asked only by a call — always open.
+    video: VideoPort
     ### the coder opens only with the bridge on (TEKTON_PROFILES): the public image carries no Claude CLI.
     coder: CoderPort | None
     ### docling-serve is optional: present only when DOCLING_URL is set — the doc tools read without it.
@@ -97,6 +103,8 @@ class ProvidersState:
     ocr: OcrPort | None
     ### the signer opens only with its key configured (SIGN_P12): without it there is no `doc/sign` and no key is read.
     sign: SignPort | None
+    ### the LLM opens only with LLM_ENABLED: without it there is no `video/digest`.
+    llm: LLMPort | None
 
     @property
     def named(self) -> Mapping[str, Provider]:
@@ -182,6 +190,26 @@ def moss_driver(http: HTTPPort) -> MossDriver:
     )
 
 
+def ytdlp() -> YtdlpDriver:
+    """The video site reader, YTDLP_*."""
+    return YtdlpDriver(extractors=st.YTDLP_EXTRACTORS, runtime=st.YTDLP_JS_RUNTIME, timeout=st.YTDLP_TIMEOUT)
+
+
+def openai_driver(http: HTTPPort) -> OpenaiDriver:
+    """The chat model over an OpenAI-compatible server, LLM_*."""
+    return OpenaiDriver(
+        http,
+        url=st.LLM_URL,
+        key=st.LLM_KEY,
+        timeout=st.LLM_TIMEOUT,
+        concurrency=st.LLM_CONCURRENCY,
+        rpm=st.LLM_RPM,
+        max_tokens=st.LLM_MAX_TOKENS,
+        model=st.LLM_MODEL,
+        extra=st.LLM_EXTRA,
+    )
+
+
 @asynccontextmanager
 async def lifespan(app: Litestar) -> AsyncGenerator[None]:
     """Open every provider on the exit stack, then mount the typed section under `system.providers`."""
@@ -205,11 +233,13 @@ async def lifespan(app: Litestar) -> AsyncGenerator[None]:
         compose = await enter(TypstAdapter(timeout=st.COMPOSE_TIMEOUT.total_seconds()))
         media = await enter(ffmpeg())
         stage = await enter(TeamsStageAdapter())
+        video = await enter(ytdlp())
         coder = await enter(ClaudeDriver(st.TEKTON_CLAUDE)) if st.TEKTON_PROFILES else None
         docling = await enter(docling_driver(http)) if st.DOCLING_URL else None
         moss = await enter(moss_driver(http)) if st.MOSS_URL else None
         ocr = await enter(rapidocr()) if st.OCR_ENABLED else None
         sign = await enter(pyhanko(st.SIGN_P12)) if st.SIGN_P12 is not None else None
+        llm = await enter(openai_driver(http)) if st.LLM_ENABLED else None
         providers = ProvidersState(
             store=store,
             http=http,
@@ -224,11 +254,13 @@ async def lifespan(app: Litestar) -> AsyncGenerator[None]:
             compose=compose,
             media=media,
             stage=stage,
+            video=video,
             coder=coder,
             docling=docling,
             moss=moss,
             ocr=ocr,
             sign=sign,
+            llm=llm,
         )
         system.providers = providers
         logger.info("providers ready", providers=sorted(providers.named), step="START")

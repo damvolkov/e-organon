@@ -35,6 +35,7 @@ async def lifespan(app: Litestar) -> AsyncGenerator[None]:
             ocr=st.OCR_ENABLED,
             sign=st.SIGN_P12 is not None,
             speech=st.MOSS_URL is not None,
+            llm=st.LLM_ENABLED,
         )
     )
     ### `organon/find` ranks this very registry: it can exist only now, and is no job (`api/lifespan/jobs`).

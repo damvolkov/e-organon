@@ -12,10 +12,12 @@ from typing import Final
 
 from litestar import Litestar
 
+from e_organon.api.lifespan.providers import ProvidersState
 from e_organon.api.state import AppState
 from e_organon.engines.artifact import ArtifactEngine
 from e_organon.infra.logger import logger
 from e_organon.infra.settings import settings as st
+from e_organon.infra.state import State
 from e_organon.ops.crypto import Crypto, CryptoKeys
 from e_organon.ops.projects import NamedProjects
 from e_organon.ports.documents import DocumentPort
@@ -52,6 +54,7 @@ from e_organon.services.tekton.start import StartTektonService
 from e_organon.services.tekton.status import StatusTektonService
 from e_organon.services.tekton.tasks import TasksTektonService
 from e_organon.services.tekton.update import UpdateTektonService
+from e_organon.services.video.digest import DigestVideoService
 
 ### the templates shipped with the package (`doc/compose` names them after the deployment's own folder).
 TEMPLATES: Final[Path] = Path(__file__).resolve().parents[2] / "templates"
@@ -113,6 +116,19 @@ def transcriber(
     )
 
 
+def video(found: ProvidersState, artifacts: ArtifactEngine) -> dict[str, State]:
+    """The video/ section, ORGANON_MAX_VIDEO and ORGANON_VIDEO_PARAGRAPH: it exists only with the LLM open (LLM_ENABLED)
+    — `digest` summarises with it; without it, no section at all."""
+    match found.llm:
+        case None:
+            return {}
+        case llm:
+            digest = DigestVideoService(
+                found.video, llm, artifacts, limit=st.ORGANON_MAX_VIDEO, paragraph=st.ORGANON_VIDEO_PARAGRAPH
+            )
+            return {"video": State(digest=digest)}
+
+
 @asynccontextmanager
 async def lifespan(app: Litestar) -> AsyncGenerator[None]:
     """Assemble what travels with the app: crypto, then each section's tools over the open providers."""
@@ -127,8 +143,7 @@ async def lifespan(app: Litestar) -> AsyncGenerator[None]:
             bcrypt_rounds=st.CRYPTO__BCRYPT_ROUNDS,
         )
     )
-    found, files = system.providers, AllowedFiles(st.ORGANON_ROOTS)
-    artifacts = system.engines.artifact
+    found, files, artifacts = system.providers, AllowedFiles(st.ORGANON_ROOTS), system.engines.artifact
     doc = system.services.doc
     doc.convert = ConvertDocService(reader(found.markdown, found.pages, found.docling), files)
     doc.inspect = InspectDocService(found.pdf, files)
@@ -156,6 +171,7 @@ async def lifespan(app: Litestar) -> AsyncGenerator[None]:
             system.services.audio.transcribe = transcriber(
                 moss, found.media, files, artifacts, stage=found.stage, ocr=found.ocr
             )
+    system.services.update(video(found, artifacts))
     ### `doc/ocr` exists only with its engine open (OCR_ENABLED).
     match found.ocr:
         case None:
